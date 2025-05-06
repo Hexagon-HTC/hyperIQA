@@ -315,7 +315,7 @@ def resnet50_backbone(lda_out_channels, in_chn, pretrained=False, **kwargs):
     """
     model = ResNetBackbone(lda_out_channels, in_chn, Bottleneck, [3, 4, 6, 3], **kwargs)
     if pretrained:
-        save_model = torch.load('test_data/cp_app/model/hyperIQA/resnet50-19c8e357.pth', weights_only=True)
+        save_model = torch.load('test_data/cp_app/model/hyperIQA/resnet50-19c8e357.pth', weights_only=False)
         model_dict = model.state_dict()
         state_dict = {k: v for k, v in save_model.items() if k in model_dict}
         model_dict.update(state_dict)
