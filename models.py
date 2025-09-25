@@ -30,7 +30,8 @@ class HyperNet(nn.Module):
                  target_fc2_size,
                  target_fc3_size,
                  target_fc4_size,
-                 feature_size):
+                 feature_size,
+                 resnet_model_path):
         super().__init__()
 
         self.hyper_in_chn = hyper_in_channels
@@ -41,7 +42,7 @@ class HyperNet(nn.Module):
         self.f4 = target_fc4_size
         self.feature_size = feature_size
 
-        self.res = resnet50_backbone(lda_out_channels, target_in_size, pretrained=True)
+        self.res = resnet50_backbone(lda_out_channels, target_in_size, resnet_model_path, pretrained=True)
 
         self.pool = nn.AdaptiveAvgPool2d((1, 1))
 
@@ -307,7 +308,7 @@ class ResNetBackbone(nn.Module):
         return nn.Sequential(*layers)
 
 
-def resnet50_backbone(lda_out_channels, in_chn, pretrained=False, **kwargs):
+def resnet50_backbone(lda_out_channels, in_chn, resnet_model_path,  pretrained=False, **kwargs):
     """Constructs a ResNet-50 model_hyper.
 
     Args:
@@ -315,7 +316,7 @@ def resnet50_backbone(lda_out_channels, in_chn, pretrained=False, **kwargs):
     """
     model = ResNetBackbone(lda_out_channels, in_chn, Bottleneck, [3, 4, 6, 3], **kwargs)
     if pretrained:
-        save_model = torch.load('test_data/cp_app/model/hyperIQA/resnet50-19c8e357.pth', weights_only=False)
+        save_model = torch.load(resnet_model_path, weights_only=False)
         model_dict = model.state_dict()
         state_dict = {k: v for k, v in save_model.items() if k in model_dict}
         model_dict.update(state_dict)
